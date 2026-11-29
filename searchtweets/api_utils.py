@@ -89,7 +89,7 @@ def gen_request_parameters(query, granularity=None, results_per_call=None,
                            tweet_fields=None, user_fields=None, media_fields=None,
                            place_fields=None, poll_fields=None,
                            expansions=None,
-                           stringify=True):
+                           stringify=True, sort_order=None):
 
     """
     Generates the dict or json payload for a search query.
@@ -108,6 +108,8 @@ def gen_request_parameters(query, granularity=None, results_per_call=None,
         tweet_fields (string): comma-delimted list of Tweet JSON attributes wanted in endpoint responses. Default is "id,created_at,text").
         Also user_fields, media_fields, place_fields, poll_fields
         expansions (string): comma-delimited list of object expansions.
+        sort_order (str): search result ordering ("recency" or "relevancy").
+            Ignored for counts requests.
         stringify (bool): specifies the return type, `dict`
             or json-formatted `str`.
 
@@ -142,6 +144,8 @@ def gen_request_parameters(query, granularity=None, results_per_call=None,
     else:
         if results_per_call is not None and isinstance(results_per_call, int) is True:
             payload["max_results"] = results_per_call
+        if sort_order:
+            payload["sort_order"] = sort_order
         if tweet_fields:
             payload["tweet.fields"] = tweet_fields
         if user_fields:
