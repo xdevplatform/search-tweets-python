@@ -231,7 +231,8 @@ def gen_params_from_config(config_dict):
                             place_fields=config_dict.get("place_fields", None),
                             poll_fields=config_dict.get("poll_fields", None),
                             expansions=config_dict.get("expansions", None),
-                            results_per_call=results_per_call)
+                            results_per_call=results_per_call,
+                            sort_order=config_dict.get("sort_order"))
 
     _dict = {"endpoint": endpoint,
              "bearer_token": config_dict.get("bearer_token"),
