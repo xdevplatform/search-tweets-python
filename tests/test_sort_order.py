@@ -31,3 +31,20 @@ class SearchSortOrderTests(unittest.TestCase):
         counts = gen_params_from_config({**config, "granularity": "day"})
         self.assertEqual(json.loads(counts["request_parameters"]),
                          {"query": "QUERY", "granularity": "day"})
+
+    def test_explicit_counts_endpoint_without_granularity_drops_sort_order(self):
+        for endpoint in ("https://api.twitter.com/2/tweets/counts/recent",
+                         "https://api.twitter.com/2/tweets/counts/all"):
+            with self.subTest(endpoint=endpoint):
+                config = {"query": "QUERY", "sort_order": "relevancy", "endpoint": endpoint}
+                params = gen_params_from_config(config)
+                self.assertEqual(params["endpoint"], endpoint)
+                self.assertEqual(json.loads(params["request_parameters"]), {"query": "QUERY"})
+
+    def test_counts_in_search_endpoint_query_string_does_not_drop_sort_order(self):
+        endpoint = "https://api.twitter.com/2/tweets/search/all?label=/tweets/counts/"
+        params = gen_params_from_config({
+            "query": "QUERY", "sort_order": "recency", "endpoint": endpoint,
+        })
+        self.assertEqual(json.loads(params["request_parameters"]),
+                         {"query": "QUERY", "sort_order": "recency"})

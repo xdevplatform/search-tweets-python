@@ -11,6 +11,7 @@ import re
 import datetime
 from dateutil.relativedelta import *
 import logging
+from urllib.parse import urlsplit
 try:
     import ujson as json
 except ImportError:
@@ -219,6 +220,10 @@ def gen_params_from_config(config_dict):
     # This numeric parameter comes in as a string when it's parsed
     results_per_call = intify(config_dict.get("results_per_call", None))
 
+    sort_order = config_dict.get("sort_order")
+    if sort_order and endpoint and "/tweets/counts/" in urlsplit(endpoint).path:
+        sort_order = None
+
     query = gen_request_parameters(query=config_dict["query"],
                             granularity=config_dict.get("granularity", None),
                             start_time=config_dict.get("start_time", None),
@@ -232,7 +237,7 @@ def gen_params_from_config(config_dict):
                             poll_fields=config_dict.get("poll_fields", None),
                             expansions=config_dict.get("expansions", None),
                             results_per_call=results_per_call,
-                            sort_order=config_dict.get("sort_order"))
+                            sort_order=sort_order)
 
     _dict = {"endpoint": endpoint,
              "bearer_token": config_dict.get("bearer_token"),
