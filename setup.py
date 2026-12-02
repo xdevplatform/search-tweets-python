@@ -32,6 +32,11 @@ setup(name='searchtweets-v2',
       version=VERSION,
       python_requires='>=3.3',
       install_requires=["requests", "pyyaml", "python-dateutil"],
-      packages=find_packages(),
+      packages=find_packages(exclude=["scripts"]) + ["searchtweets.cli"],
+      package_dir={"searchtweets.cli": "scripts"},
       scripts=["scripts/search_tweets.py", "scripts/poll_tweets.py"],
+      entry_points={"console_scripts": [
+          "search_tweets = searchtweets.cli.search_tweets:main",
+          "poll_tweets = searchtweets.cli.poll_tweets:main",
+      ]},
      )
