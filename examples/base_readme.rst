@@ -48,10 +48,9 @@ Or you can install the development version locally via
 Using the Comand Line Application
 =================================
 
-The library includes an application, ``search_tweets.py``, that provides rapid
-access to Tweets. When you use ``pip`` to install this package,
-``search_tweets.py`` is installed globally. The file is located in the
-``tools/`` directory for those who want to run it locally.
+Installing the package provides the ``search_tweets`` and ``poll_tweets``
+commands on Windows, macOS, and Linux. The existing ``.py`` command names
+remain available. Run either command with ``--help`` for its options.
 
 Note that the ``--results-per-call`` flag specifies the maximum number of 
 results to return per CALL, or, equivalently, per pagination request. This 

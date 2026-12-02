@@ -289,7 +289,9 @@ are used to control credential behavior from the command-line app.
 Using the Comand Line Application
 =================================
 
-The library includes an application, ``search_tweets.py``, that provides rapid access to Tweets. When you use ``pip`` to install this package, ``search_tweets.py`` is installed globally. The file is located in the ``scripts/`` directory for those who want to run it locally.
+Installing the package provides the ``search_tweets`` and ``poll_tweets``
+commands on Windows, macOS, and Linux. The existing ``.py`` command names
+remain available. Run either command with ``--help`` for its options.
 
 Note that the ``--results-per-call`` flag specifies an argument to the API, not as a hard max to number of results returned from this program. The argument ``--max-tweets`` defines the maximum number of results to return from a single run of the ``search-tweets.py``` script. All examples assume that your credentials are set up correctly in the default location - ``.twitter_keys.yaml`` or in environment variables.
 
