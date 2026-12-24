@@ -92,9 +92,13 @@ def write_ndjson(filename, data_iterable, append=False, **kwargs):
     write_mode = "ab" if append else "wb"
     logger.info("writing to file {}".format(filename))
     with codecs.open(filename, write_mode, "utf-8") as outfile:
-        for item in data_iterable:
-            outfile.write(json.dumps(item) + "\n")
-            yield item
+        yield from _write_rows(outfile, data_iterable)
+
+
+def _write_rows(outfile, data_iterable):
+    for item in data_iterable:
+        outfile.write(json.dumps(item) + "\n")
+        yield item
 
 
 def write_result_stream(result_stream, filename_prefix=None,
@@ -110,7 +114,8 @@ def write_result_stream(result_stream, filename_prefix=None,
         results_per_file (int or None): the maximum number of tweets to write
         per file. Defaults to having no max, which means one file. Multiple
         files will be named by datetime, according to
-        ``<prefix>_YYY-mm-ddTHH_MM_SS.json``.
+        ``<prefix>_YYYY-mm-ddTHH_MM_SS.json``. If a file already exists,
+        a numbered suffix is added before the extension.
 
     """
     if isinstance(result_stream, types.GeneratorType):
@@ -126,12 +131,26 @@ def write_result_stream(result_stream, filename_prefix=None,
         logger.info("chunking result stream to files with {} tweets per file"
                     .format(results_per_file))
         chunked_stream = partition(stream, results_per_file, pad_none=True)
+        last_timestamp = None
         for chunk in chunked_stream:
             chunk = filter(lambda x: x is not None, chunk)
             curr_datetime = (datetime.datetime.utcnow()
                              .strftime(file_time_formatter))
-            _filename = "{}_{}.json".format(filename_prefix, curr_datetime)
-            yield from write_ndjson(_filename, chunk)
+            if curr_datetime != last_timestamp:
+                last_timestamp = curr_datetime
+                index = 0
+            while True:
+                suffix = "_{:06d}".format(index) if index else ""
+                filename = "{}_{}{}.json".format(filename_prefix, curr_datetime, suffix)
+                index += 1
+                try:
+                    outfile = codecs.open(filename, "xb", "utf-8")
+                except FileExistsError:
+                    continue
+                break
+            with outfile:
+                logger.info("writing to file {}".format(filename))
+                yield from _write_rows(outfile, chunk)
 
     else:
         curr_datetime = (datetime.datetime.utcnow()
